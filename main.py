@@ -6,9 +6,10 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    HEART_IMAGE, HEART_SIZE, HEART_GAP,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
-from entities import Background, Player, Enemy
+from entities import Background, Player, Enemy, load_frame
 
 SPAWN_ENEMY = pygame.USEREVENT + 1  # "적을 하나 만들 때가 됐다"는 타이머 이벤트
 
@@ -46,6 +47,7 @@ class Game:
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
+        self.heart_image = pygame.transform.scale(load_frame(HEART_IMAGE), HEART_SIZE)
         self.high_score = load_high_score()
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
@@ -144,6 +146,14 @@ class Game:
         surface = font.render(text, True, color)
         self.screen.blit(surface, surface.get_rect(**position))
 
+    def draw_lives(self):
+        """오른쪽 위에 남은 목숨 수만큼 하트 이미지를 그린다."""
+        heart_w, heart_h = self.heart_image.get_size()
+        y = (self.hud_shade.get_height() - heart_h) // 2
+        for i in range(self.lives):
+            x = WIDTH - 10 - (i + 1) * heart_w - i * HEART_GAP
+            self.screen.blit(self.heart_image, (x, y))
+
     def draw(self):
         self.background.draw(self.screen)
         if self.on_title:
@@ -154,7 +164,7 @@ class Game:
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
-        self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
+        self.draw_lives()
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         if self.game_over:
