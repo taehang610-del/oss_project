@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    SURVIVAL_SCORE_INTERVAL_MS, SURVIVAL_SCORE,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -61,6 +62,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.last_survival_score_time = pygame.time.get_ticks()
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -118,12 +120,16 @@ class Game:
         hit_player = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(hit_player)
 
-        # 화면 아래로 지나간 적은 없앨 것.
+        # 일정 시간(3초)마다 생존 점수 추가
+        now = pygame.time.get_ticks()
+        if now - self.last_survival_score_time >= SURVIVAL_SCORE_INTERVAL_MS:
+            self.score += SURVIVAL_SCORE
+            self.last_survival_score_time = now
+
+        # 화면 아래로 지나간 적은 없앨 것. (목숨은 소모하지 않음)
         for enemy in list(self.enemies):
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
-                # TODO(F4): 적이 아래로 지나갔으니 생명을 1 줄일 것.
-                self.lives -= 1
 
         # TODO(F4): 생명이 0 이하가 되면 self.end_game() 을 실행할 것.
         if self.lives <= 0:

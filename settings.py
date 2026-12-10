@@ -42,6 +42,8 @@ ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
 # 게임 규칙
 START_LIVES = 3
 SCORE_PER_ENEMY = 10
+SURVIVAL_SCORE_INTERVAL_MS = 3000  # 3초마다 생존 점수
+SURVIVAL_SCORE = 5                 # 생존 점수
 
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
 WHITE = (255, 255, 255)
