@@ -45,6 +45,11 @@ SCORE_PER_ENEMY = 10
 SURVIVAL_SCORE_INTERVAL_MS = 3000  # 3초마다 생존 점수
 SURVIVAL_SCORE = 5                 # 생존 점수
 
+# 하트 이미지
+HEART_IMAGE = "heart.png"
+HEART_SIZE = (26, 26)
+HEART_GAP = 6
+
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
 WHITE = (255, 255, 255)
 YELLOW = (255, 220, 0)
